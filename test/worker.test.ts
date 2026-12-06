@@ -225,7 +225,7 @@ describe("Worker HTTP & E2E flows (single-account)", () => {
     expect(saved.credentials.maskedAuthorization).not.toContain("secret_initial_token");
 
     // Verify raw KV value does NOT contain plaintext secret
-    const rawKv = await env.SIGN_KV.get("credentials:v1");
+    const rawKv = await env.NINEBOT_SIGN_KV.get("credentials:v1");
     expect(rawKv).toBeTruthy();
     expect(rawKv).not.toContain("secret_initial_token_abcdef");
     expect(rawKv).not.toContain("appid_9876543210");
@@ -504,7 +504,7 @@ describe("Worker HTTP & E2E flows (single-account)", () => {
     expect(saved.gotify.source).toBe("kv");
     expect(saved.gotify.maskedToken).not.toContain("SecretGotifyToken");
 
-    const rawKv = await env.SIGN_KV.get("settings:gotify");
+    const rawKv = await env.NINEBOT_SIGN_KV.get("settings:gotify");
     expect(rawKv).toBeTruthy();
     expect(rawKv).not.toContain("SecretGotifyToken");
     expect(rawKv).not.toContain("my-private-domain.com");

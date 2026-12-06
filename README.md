@@ -41,7 +41,7 @@
 ### 方式一：一键部署到 Cloudflare（推荐，零本地环境）
 
 1. 点击页面顶部的 **Deploy to Cloudflare** 按钮（或 Fork 本仓库后在 Cloudflare Dashboard → **Workers & Pages** → **Create** → 连接你的 GitHub 仓库）。
-2. Cloudflare 会自动创建 Worker、绑定 `SIGN_KV` 命名空间并启用心跳定时触发器（默认北京时间 `08:00` 自动签到，部署后可直接在网页「⏰ 定时设置」中随时修改）。
+2. Cloudflare 会自动创建 Worker、绑定 `NINEBOT_SIGN_KV` 命名空间并启用心跳定时触发器（默认北京时间 `08:00` 自动签到，部署后可直接在网页「⏰ 定时设置」中随时修改）。
 3. 进入 Cloudflare Dashboard → 你的 Worker → **Settings → Variables and Secrets**，添加以下 **Secret（勾选 Encrypt）**：
    - `ADMIN_PASSWORD`（必填）：日历面板登录密码
    - `GOTIFY_URL`（可选）：Gotify 服务地址，例如 `https://gotify.example.com`
@@ -58,19 +58,11 @@ npm install
 # 2. 登录 Cloudflare
 npx wrangler login
 
-# 3. 创建 KV 命名空间，并将返回的 id 填入 wrangler.jsonc 的 kv_namespaces[0].id
-npx wrangler kv namespace create SIGN_KV
-
-# 4. 配置加密 Secrets（不会写入代码仓库）
-npx wrangler secret put ADMIN_PASSWORD
-npx wrangler secret put GOTIFY_URL
-npx wrangler secret put GOTIFY_TOKEN
-# 可选：也可部署后在网页端点击「更新凭证」填写
-npx wrangler secret put NINEBOT_APP_ID
-npx wrangler secret put NINEBOT_AUTHORIZATION
-
-# 5. 部署上线
+# 3. 首次部署（Wrangler 会自动创建并绑定 NINEBOT_SIGN_KV 命名空间）
 npm run deploy
+
+# 4. 配置面板管理密码（必填；九号凭证与 Gotify 可部署后直接在网页端加密配置）
+npx wrangler secret put ADMIN_PASSWORD
 ```
 
 ### 本地调试

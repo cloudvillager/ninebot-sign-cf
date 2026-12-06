@@ -53,7 +53,7 @@ export function getEnvCredentials(env: AppEnv): NinebotCredentials | null {
 }
 
 async function readKvCredentialsRaw(env: AppEnv): Promise<StoredKvCredentials | null> {
-  const raw = await env.SIGN_KV.get(CREDENTIALS_KV_KEY);
+  const raw = await env.NINEBOT_SIGN_KV.get(CREDENTIALS_KV_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<StoredKvCredentials>;
@@ -152,7 +152,7 @@ export async function saveCredentials(
     updatedAt,
   };
 
-  await env.SIGN_KV.put(CREDENTIALS_KV_KEY, JSON.stringify(payload));
+  await env.NINEBOT_SIGN_KV.put(CREDENTIALS_KV_KEY, JSON.stringify(payload));
 
   return {
     appId,
@@ -165,7 +165,7 @@ export async function saveCredentials(
 export async function clearKvCredentials(env: AppEnv): Promise<{ cleared: boolean; hasEnvFallback: boolean }> {
   const existing = await readKvCredentialsRaw(env);
   if (existing) {
-    await env.SIGN_KV.delete(CREDENTIALS_KV_KEY);
+    await env.NINEBOT_SIGN_KV.delete(CREDENTIALS_KV_KEY);
   }
   return {
     cleared: Boolean(existing),
@@ -178,7 +178,7 @@ function calendarKey(month: string): string {
 }
 
 export async function getMonthlyCalendar(env: AppEnv, month: string): Promise<MonthlyCalendarData> {
-  const raw = await env.SIGN_KV.get(calendarKey(month));
+  const raw = await env.NINEBOT_SIGN_KV.get(calendarKey(month));
   if (!raw) {
     return { month, days: {} };
   }
@@ -224,7 +224,7 @@ export async function saveDayRecord(env: AppEnv, record: DaySignRecord): Promise
     data.days[record.date] = record;
   }
 
-  await env.SIGN_KV.put(calendarKey(month), JSON.stringify(data));
+  await env.NINEBOT_SIGN_KV.put(calendarKey(month), JSON.stringify(data));
 }
 
 /**
@@ -276,7 +276,7 @@ export async function mergeOfficialSignedDates(
     }
 
     if (dirty) {
-      await env.SIGN_KV.put(calendarKey(month), JSON.stringify(data));
+      await env.NINEBOT_SIGN_KV.put(calendarKey(month), JSON.stringify(data));
     }
   }
 
@@ -291,7 +291,7 @@ export async function getTotalSignedDays(env: AppEnv): Promise<number> {
   let cursor: string | undefined;
 
   do {
-    const listed = await env.SIGN_KV.list({ prefix: "calendar:", cursor });
+    const listed = await env.NINEBOT_SIGN_KV.list({ prefix: "calendar:", cursor });
     for (const k of listed.keys) {
       keys.push(k.name);
     }
@@ -300,7 +300,7 @@ export async function getTotalSignedDays(env: AppEnv): Promise<number> {
 
   if (keys.length === 0) return 0;
 
-  const rawList = await Promise.all(keys.map((key) => env.SIGN_KV.get(key)));
+  const rawList = await Promise.all(keys.map((key) => env.NINEBOT_SIGN_KV.get(key)));
   const signedDates = new Set<string>();
 
   for (const raw of rawList) {
@@ -325,11 +325,11 @@ export async function getTotalSignedDays(env: AppEnv): Promise<number> {
 }
 
 export async function saveLastRunMeta(env: AppEnv, meta: LastRunMeta): Promise<void> {
-  await env.SIGN_KV.put(LAST_RUN_KV_KEY, JSON.stringify(meta));
+  await env.NINEBOT_SIGN_KV.put(LAST_RUN_KV_KEY, JSON.stringify(meta));
 }
 
 export async function getLastRunMeta(env: AppEnv): Promise<LastRunMeta | null> {
-  const raw = await env.SIGN_KV.get(LAST_RUN_KV_KEY);
+  const raw = await env.NINEBOT_SIGN_KV.get(LAST_RUN_KV_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as LastRunMeta;
@@ -339,7 +339,7 @@ export async function getLastRunMeta(env: AppEnv): Promise<LastRunMeta | null> {
 }
 
 export async function getScheduleConfig(env: AppEnv): Promise<ScheduleConfig> {
-  const raw = await env.SIGN_KV.get(SCHEDULE_KV_KEY);
+  const raw = await env.NINEBOT_SIGN_KV.get(SCHEDULE_KV_KEY);
   if (!raw) return { ...DEFAULT_SCHEDULE };
   try {
     const parsed = JSON.parse(raw) as Partial<ScheduleConfig>;
@@ -395,7 +395,7 @@ export async function saveScheduleConfig(
     jitterMinutes,
     updatedAt: getBeijingDateTime(),
   };
-  await env.SIGN_KV.put(SCHEDULE_KV_KEY, JSON.stringify(next));
+  await env.NINEBOT_SIGN_KV.put(SCHEDULE_KV_KEY, JSON.stringify(next));
   return next;
 }
 
@@ -508,7 +508,7 @@ function getEnvGotifyConfig(env: AppEnv): GotifyConfig {
 }
 
 async function readKvGotifyRaw(env: AppEnv): Promise<StoredKvGotify | null> {
-  const raw = await env.SIGN_KV.get(GOTIFY_KV_KEY);
+  const raw = await env.NINEBOT_SIGN_KV.get(GOTIFY_KV_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<StoredKvGotify>;
@@ -688,7 +688,7 @@ export async function saveGotifyConfig(
     updatedAt,
   };
 
-  await env.SIGN_KV.put(GOTIFY_KV_KEY, JSON.stringify(payload));
+  await env.NINEBOT_SIGN_KV.put(GOTIFY_KV_KEY, JSON.stringify(payload));
 
   return {
     enabled: payload.enabled,
@@ -707,7 +707,7 @@ export async function clearKvGotifyConfig(
 ): Promise<{ cleared: boolean; hasEnvFallback: boolean }> {
   const existing = await readKvGotifyRaw(env);
   if (existing) {
-    await env.SIGN_KV.delete(GOTIFY_KV_KEY);
+    await env.NINEBOT_SIGN_KV.delete(GOTIFY_KV_KEY);
   }
   const envCfg = getEnvGotifyConfig(env);
   return {
@@ -729,7 +729,7 @@ export async function checkLoginRateLimit(
   env: AppEnv,
   ip: string,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number; remainingAttempts: number }> {
-  const raw = await env.SIGN_KV.get(rateLimitKey(ip));
+  const raw = await env.NINEBOT_SIGN_KV.get(rateLimitKey(ip));
   if (!raw) {
     return { allowed: true, retryAfterSeconds: 0, remainingAttempts: LOGIN_MAX_ATTEMPTS };
   }
@@ -758,7 +758,7 @@ export async function recordLoginFailure(
   ip: string,
 ): Promise<{ locked: boolean; remainingAttempts: number; retryAfterSeconds: number }> {
   const key = rateLimitKey(ip);
-  const raw = await env.SIGN_KV.get(key);
+  const raw = await env.NINEBOT_SIGN_KV.get(key);
   let failures = 0;
   if (raw) {
     try {
@@ -775,7 +775,7 @@ export async function recordLoginFailure(
     failures,
     lockedUntil: locked ? nowSec + LOGIN_WINDOW_SECONDS : undefined,
   };
-  await env.SIGN_KV.put(key, JSON.stringify(record), { expirationTtl: LOGIN_WINDOW_SECONDS });
+  await env.NINEBOT_SIGN_KV.put(key, JSON.stringify(record), { expirationTtl: LOGIN_WINDOW_SECONDS });
   return {
     locked,
     remainingAttempts: Math.max(0, LOGIN_MAX_ATTEMPTS - failures),
@@ -784,5 +784,5 @@ export async function recordLoginFailure(
 }
 
 export async function clearLoginFailures(env: AppEnv, ip: string): Promise<void> {
-  await env.SIGN_KV.delete(rateLimitKey(ip));
+  await env.NINEBOT_SIGN_KV.delete(rateLimitKey(ip));
 }
