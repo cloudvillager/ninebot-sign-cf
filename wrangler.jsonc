@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ninebot-sign-cf",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "triggers": {
+    // 每 5 分钟心跳检查一次，实际签到时间、随机浮动窗口与开关由前端「自动签到」卡片动态控制（默认北京时间 08:00）
+    "crons": ["*/5 * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SIGN_KV",
+      // 使用 wrangler deploy 手动部署前，请执行 `npx wrangler kv namespace create SIGN_KV` 替换为你的真实 ID
+      // 若使用 README 中的 "Deploy to Cloudflare" 按钮部署，Cloudflare 会自动创建并绑定新的 KV
+      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+    }
+  ],
+  "vars": {
+    // 推送策略: "all" (每次签到都推送) | "fail_only" (仅失败或 Token 过期时推送)
+    "GOTIFY_NOTIFY_MODE": "all",
+    "GOTIFY_PRIORITY_SUCCESS": "4",
+    "GOTIFY_PRIORITY_FAIL": "8",
+    // 面板标题（可自定义）
+    "APP_TITLE": "九号出行自动签到"
+  }
+}

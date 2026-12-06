@@ -1,0 +1,20 @@
+{
+  "name": "ninebot-sign-cf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "九号出行自动签到 Cloudflare Workers 版（带日历面板、KV 加密热更新 Token 与 Gotify 推送）",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.14.0"
+  }
+}

@@ -1,0 +1,18 @@
+# 复制本文件为 .dev.vars 用于本地 `npm run dev` 调试（.dev.vars 已被 .gitignore 忽略，绝不会提交到 GitHub）
+# 线上部署请使用 `npx wrangler secret put <KEY>` 或在 Cloudflare Dashboard -> Settings -> Variables and Secrets 中加密填写
+
+# ========== 必填：面板登录密码 ==========
+ADMIN_PASSWORD="change-me-to-a-strong-password"
+
+# 可选：独立的 KV 凭证加密密钥（不填则默认基于 ADMIN_PASSWORD 派生；单独配置后修改登录密码不影响 KV 解密）
+# ENCRYPTION_KEY="another-strong-random-secret"
+
+# ========== 九号出行凭证（也可留空，部署后直接在网页点击「更新凭证」加密保存） ==========
+# 新版抓包请求头中的 X-App-Id（向下兼容旧版变量名 NINEBOT_DEVICE_ID）
+NINEBOT_APP_ID="你的抓包 X-App-Id"
+# 抓包请求头中的 Authorization（原样复制即可）
+NINEBOT_AUTHORIZATION="原样粘贴抓包里的 Authorization 值"
+
+# ========== Gotify 推送配置（可选，均为 Secret 加密存储） ==========
+GOTIFY_URL="https://gotify.example.com"
+GOTIFY_TOKEN="你的 Gotify App Token"
