@@ -1,6 +1,7 @@
 {
   "name": "ninebot-sign-cf",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "九号出行自动签到 Cloudflare Workers 版（带日历面板、KV 加密热更新 Token 与 Gotify 推送）",
   "type": "module",
